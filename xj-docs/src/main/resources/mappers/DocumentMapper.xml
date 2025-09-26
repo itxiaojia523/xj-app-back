@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xj.mapper.DocumentMapper">
+
+    <!-- 公共字段 -->
+    <sql id="Base_Column_List">
+        id, title, content, sort_index, created_by, created_at, updated_at
+    </sql>
+
+    <!-- ResultMap 定义 -->
+    <resultMap id="DocumentResultMap" type="com.xj.entity.Document">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="sortIndex" column="sort_index"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultMap="DocumentResultMap">
+        SELECT <include refid="Base_Column_List"/> 
+        FROM documents 
+        WHERE id = #{id}
+    </select>
+
+    <!-- 查询全部，按 sort_index ASC, updated_at DESC -->
+    <select id="selectAll" resultMap="DocumentResultMap">
+        SELECT <include refid="Base_Column_List"/> 
+        FROM documents
+        ORDER BY sort_index ASC, updated_at DESC
+    </select>
+    
+        <!-- ResultMap 定义 -->
+    <resultMap id="DocumentSidebarResultMap" type="com.xj.entity.Document">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="sortIndex" column="sort_index"/>
+    </resultMap>
+    
+        <select id="sidebar" resultMap="DocumentSidebarResultMap">
+        SELECT id, title,sort_index
+        FROM documents
+    </select>
+
+    <!-- 插入文档 -->
+    <insert id="insert" useGeneratedKeys="false">
+        INSERT INTO documents (id, title, content, sort_index, created_by, created_at, updated_at)
+        VALUES (#{id}, #{title}, #{content}, #{sortIndex}, #{createdBy}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新文档 -->
+    <update id="update">
+        UPDATE documents
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="sortIndex != null">sort_index = #{sortIndex},</if>
+            <if test="createdBy != null">created_by = #{createdBy},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除文档 -->
+    <delete id="deleteById">
+        DELETE FROM documents WHERE id = #{id}
+    </delete>
+
+</mapper>
